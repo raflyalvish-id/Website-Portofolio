@@ -28,6 +28,37 @@ body {
     font-family: 'Segoe UI', sans-serif;
     background: linear-gradient(135deg, #0f172a, #020617);
     color: white;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* AMBIENT ANIMATED BACKGROUND ORBS */
+.bg-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(110px);
+    opacity: 0.16;
+    z-index: -1;
+    pointer-events: none;
+    animation: orbFloat 16s ease-in-out infinite alternate;
+}
+
+.orb-1 {
+    width: 420px;
+    height: 420px;
+    background: #38bdf8;
+    top: -100px;
+    left: -100px;
+}
+
+.orb-2 {
+    width: 380px;
+    height: 380px;
+    background: #818cf8;
+    bottom: 10%;
+    right: -120px;
+    animation-delay: -6s;
+    animation-duration: 20s;
 }
 
 /* NAVBAR */
@@ -38,10 +69,10 @@ nav {
     padding: 20px;
     position: sticky;
     top: 0;
-    backdrop-filter: blur(10px);
+    backdrop-filter: blur(12px);
     background: rgba(15, 23, 42, 0.8);
     z-index: 1000;
-    border-bottom: 1px solid rgba(255,255,255,0.05);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
 }
 
 nav a {
@@ -50,10 +81,29 @@ nav a {
     font-size: 14px;
     letter-spacing: 2px;
     transition: 0.3s;
+    position: relative;
+    padding-bottom: 4px;
 }
 
-nav a:hover {
+nav a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 0;
+    height: 2px;
+    background: #38bdf8;
+    transition: width 0.3s ease;
+}
+
+nav a:hover,
+nav a.active {
     color: white;
+}
+
+nav a:hover::after,
+nav a.active::after {
+    width: 100%;
 }
 
 /* TWO-COLUMN HERO & ABOUT SECTION */
@@ -62,10 +112,10 @@ nav a:hover {
     align-items: flex-start;
     justify-content: space-between;
     gap: 60px;
-    padding: 120px 20px 80px;
+    padding: 110px 20px 60px;
     max-width: 1100px;
     margin: auto;
-    animation: fadeUp 1s ease;
+    animation: fadeUp 0.9s ease;
 }
 
 .profile-side {
@@ -80,8 +130,14 @@ nav a:hover {
     height: auto;
     border-radius: 20px;
     object-fit: cover;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.5), 0 0 25px rgba(56, 189, 248, 0.15);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    animation: gentleFloat 5s ease-in-out infinite;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.profile-side img:hover {
+    box-shadow: 0 18px 40px rgba(0,0,0,0.6), 0 0 35px rgba(56, 189, 248, 0.35);
 }
 
 .profile-side h1 {
@@ -91,15 +147,19 @@ nav a:hover {
 }
 
 .profile-side .title {
-    color: #38bdf8;
     font-weight: 600;
     margin-bottom: 5px;
     font-size: 16px;
+    background: linear-gradient(90deg, #38bdf8, #a5f3fc, #818cf8, #38bdf8);
+    background-size: 250% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradientFlow 6s linear infinite;
 }
 
 .profile-side .subtitle {
     font-size: 13px;
-    color: #64748b;
+    color: #94a3b8;
     margin-top: 5px;
     padding: 0 10px;
 }
@@ -114,12 +174,12 @@ nav a:hover {
 .icons a {
     color: #94a3b8;
     font-size: 24px;
-    transition: 0.3s;
+    transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .icons a:hover {
     color: #38bdf8;
-    transform: scale(1.2);
+    transform: translateY(-4px) scale(1.2);
 }
 
 .about-side {
@@ -151,14 +211,30 @@ nav a:hover {
     align-items: center;
     gap: 12px;
     background: rgba(255, 255, 255, 0.03);
-    padding: 10px 15px;
-    border-radius: 8px;
-    border: 1px solid rgba(255,255,255,0.05);
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.06);
     font-size: 14px;
+    transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.skill-item i {
+    transition: transform 0.3s ease;
+}
+
+.skill-item:hover {
+    transform: translateY(-4px);
+    border-color: rgba(56, 189, 248, 0.45);
+    background: rgba(56, 189, 248, 0.08);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.skill-item:hover i {
+    transform: scale(1.2) rotate(-6deg);
 }
 
 .status-bar {
-    margin-top: 40px;
+    margin-top: 35px;
     display: flex;
     gap: 30px;
     color: #94a3b8;
@@ -167,9 +243,66 @@ nav a:hover {
     border-top: 1px solid rgba(255,255,255,0.1);
 }
 
+.pulse-dot {
+    width: 9px;
+    height: 9px;
+    background: #22c55e;
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 0 rgba(34, 197, 94, 0.6);
+    animation: pulseRing 2s infinite;
+}
+
+/* INFINITE TOOLS & COMPETENCIES MARQUEE */
+.marquee-section {
+    max-width: 1100px;
+    margin: 10px auto 20px;
+    padding: 18px 0;
+    overflow: hidden;
+    position: relative;
+    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+.marquee-track {
+    display: flex;
+    gap: 16px;
+    width: max-content;
+    animation: marqueeScroll 28s linear infinite;
+}
+
+.marquee-section:hover .marquee-track {
+    animation-play-state: paused;
+}
+
+.marquee-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 18px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: 999px;
+    font-size: 13px;
+    color: #e2e8f0;
+    white-space: nowrap;
+    transition: 0.3s ease;
+}
+
+.marquee-pill i {
+    color: #38bdf8;
+    font-size: 14px;
+}
+
+.marquee-pill:hover {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: #38bdf8;
+    transform: translateY(-2px);
+}
+
 /* GENERAL SECTION STYLE */
 section:not(.hero-about) {
-    padding: 80px 20px;
+    padding: 75px 20px;
     max-width: 1000px;
     margin: auto;
 }
@@ -189,7 +322,7 @@ h2 {
     padding: 30px;
     margin-bottom: 25px;
     border: 1px solid rgba(255,255,255,0.08);
-    transition: 0.4s;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease, border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
     opacity: 0;
     transform: translateY(30px);
     display: flex;
@@ -203,8 +336,10 @@ h2 {
 }
 
 .experience-card:hover {
+    transform: translateY(-4px);
     border-color: rgba(56, 189, 248, 0.4);
     background: rgba(255, 255, 255, 0.05);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
 }
 
 /* Logo holder */
@@ -216,6 +351,11 @@ h2 {
     background: white;
     padding: 5px;
     flex-shrink: 0;
+    transition: transform 0.3s ease;
+}
+
+.experience-card:hover .experience-logo {
+    transform: scale(1.06);
 }
 
 .experience-content {
@@ -276,29 +416,60 @@ h2 {
     border-radius: 15px;
     overflow: hidden;
     border: 1px solid rgba(255,255,255,0.08);
-    transition: 0.4s;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease, border-color 0.35s ease, box-shadow 0.35s ease;
     opacity: 0;
-    transform: translateY(30px);
+    transform: translateY(35px) scale(0.98);
     display: flex;
     flex-direction: column;
+    position: relative;
 }
 
 .project.show {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
 }
 
 .project:hover {
-    transform: translateY(-10px);
-    border-color: rgba(56, 189, 248, 0.3);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    transform: translateY(-10px) scale(1.01);
+    border-color: rgba(56, 189, 248, 0.45);
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.4), 0 0 20px rgba(56, 189, 248, 0.12);
+}
+
+/* SHIMMER SWEEP ON HOVER */
+.project::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+    transition: left 0.7s ease;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.project:hover::before {
+    left: 140%;
+}
+
+.img-wrapper {
+    width: 100%;
+    height: 190px;
+    overflow: hidden;
+    background: rgba(15, 23, 42, 0.6);
 }
 
 .project img {
     width: 100%;
-    height: 190px;
+    height: 100%;
     object-fit: cover;
-    pointer-events: none; 
+    pointer-events: none;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.project:hover img {
+    transform: scale(1.07);
 }
 
 .content {
@@ -306,6 +477,15 @@ h2 {
     flex: 1;
     display: flex;
     flex-direction: column;
+}
+
+.tag-badge {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 10px;
+    font-weight: 700;
+    width: fit-content;
+    letter-spacing: 0.3px;
 }
 
 .content h3 {
@@ -325,14 +505,25 @@ h2 {
     color: #38bdf8;
     text-decoration: none;
     font-weight: 600;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     margin-top: 15px;
     font-size: 14px;
-    transition: 0.2s;
+    width: fit-content;
+    transition: color 0.25s ease;
+}
+
+.content a i {
+    transition: transform 0.25s ease;
 }
 
 .content a:hover {
     color: white;
+}
+
+.content a:hover i {
+    transform: translateX(5px);
 }
 
 /* FOOTER */
@@ -343,15 +534,70 @@ footer {
     border-top: 1px solid rgba(255,255,255,0.05);
 }
 
-/* ANIMATION */
+/* KEYFRAME ANIMATIONS */
 @keyframes fadeUp {
     from {
         opacity: 0;
-        transform: translateY(40px);
+        transform: translateY(35px);
     }
     to {
         opacity: 1;
         transform: translateY(0);
+    }
+}
+
+@keyframes gentleFloat {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+@keyframes orbFloat {
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+    100% {
+        transform: translate(55px, 40px) scale(1.12);
+    }
+}
+
+@keyframes gradientFlow {
+    0% {
+        background-position: 0% center;
+    }
+    100% {
+        background-position: 250% center;
+    }
+}
+
+@keyframes marqueeScroll {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+@keyframes pulseRing {
+    0% {
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65);
+    }
+    70% {
+        box-shadow: 0 0 0 8px rgba(34, 197, 94, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+    }
+}
+
+/* ACCESSIBILITY: REDUCED MOTION */
+@media (prefers-reduced-motion: reduce) {
+    .bg-orb, .profile-side img, .profile-side .title, .marquee-track, .pulse-dot {
+        animation: none !important;
     }
 }
 
@@ -404,6 +650,10 @@ footer {
 
 <body>
 
+<!-- AMBIENT GLOW ORBS -->
+<div class="bg-orb orb-1"></div>
+<div class="bg-orb orb-2"></div>
+
 <!-- NAVBAR -->
 <nav>
     <a href="#about">ABOUT</a>
@@ -424,9 +674,9 @@ footer {
         <p class="subtitle">Focused on inventory optimization, demand forecasting, and data-driven ERP workflows</p>
 
         <div class="icons">
-            <a href="https://github.com/raflyalvish-id" target="_blank"><i class="fa-brands fa-github"></i></a>
-            <a href="https://linkedin.com/in/raflyalvish/" target="_blank"><i class="fa-brands fa-linkedin"></i></a>
-            <a href="mailto:muhraflyalviansyah@gmail.com"><i class="fa-solid fa-envelope"></i></a>
+            <a href="https://github.com/raflyalvish-id" target="_blank" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+            <a href="https://linkedin.com/in/raflyalvish/" target="_blank" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+            <a href="mailto:muhraflyalviansyah@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
         </div>
     </div>
 
@@ -473,20 +723,48 @@ footer {
                 <i class="fa-solid fa-location-dot" style="color:#38bdf8;"></i>
                 <span>Based in Indonesia</span>
             </div>
-            <div style="display:flex; align-items:center; gap:8px;">
-                <i class="fa-solid fa-briefcase" style="color:#38bdf8;"></i>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <span class="pulse-dot"></span>
                 <span>Open to Supply Chain Analytics Opportunities</span>
             </div>
         </div>
     </div>
 </section> 
 
+<!-- ANIMATED TOOLS & SUPPLY CHAIN STACK MARQUEE -->
+<div class="marquee-section" aria-label="Core Tools and Competencies">
+    <div class="marquee-track">
+        <!-- Set 1 -->
+        <div class="marquee-pill"><i class="fa-solid fa-boxes-stacked"></i> Odoo ERP (Inventory &amp; MRP)</div>
+        <div class="marquee-pill"><i class="fa-solid fa-layer-group"></i> ABC-XYZ Segmentation</div>
+        <div class="marquee-pill"><i class="fa-solid fa-barcode"></i> 3-Step Putaway &amp; Barcode Ops</div>
+        <div class="marquee-pill"><i class="fa-solid fa-calendar-check"></i> MPS &amp; Reordering Rules</div>
+        <div class="marquee-pill"><i class="fa-solid fa-rotate"></i> FEFO / FIFO Removal Policy</div>
+        <div class="marquee-pill"><i class="fa-solid fa-shield-halved"></i> Odoo Studio Governance</div>
+        <div class="marquee-pill"><i class="fa-solid fa-database"></i> PostgreSQL &amp; MySQL</div>
+        <div class="marquee-pill"><i class="fa-brands fa-python"></i> Python (Pandas &amp; NumPy)</div>
+        <div class="marquee-pill"><i class="fa-solid fa-chart-column"></i> Power BI &amp; DAX</div>
+        <div class="marquee-pill"><i class="fa-solid fa-file-excel"></i> Excel Demand Forecasting</div>
+        <!-- Set 2 (Duplicate for seamless infinite loop) -->
+        <div class="marquee-pill"><i class="fa-solid fa-boxes-stacked"></i> Odoo ERP (Inventory &amp; MRP)</div>
+        <div class="marquee-pill"><i class="fa-solid fa-layer-group"></i> ABC-XYZ Segmentation</div>
+        <div class="marquee-pill"><i class="fa-solid fa-barcode"></i> 3-Step Putaway &amp; Barcode Ops</div>
+        <div class="marquee-pill"><i class="fa-solid fa-calendar-check"></i> MPS &amp; Reordering Rules</div>
+        <div class="marquee-pill"><i class="fa-solid fa-rotate"></i> FEFO / FIFO Removal Policy</div>
+        <div class="marquee-pill"><i class="fa-solid fa-shield-halved"></i> Odoo Studio Governance</div>
+        <div class="marquee-pill"><i class="fa-solid fa-database"></i> PostgreSQL &amp; MySQL</div>
+        <div class="marquee-pill"><i class="fa-brands fa-python"></i> Python (Pandas &amp; NumPy)</div>
+        <div class="marquee-pill"><i class="fa-solid fa-chart-column"></i> Power BI &amp; DAX</div>
+        <div class="marquee-pill"><i class="fa-solid fa-file-excel"></i> Excel Demand Forecasting</div>
+    </div>
+</div>
+
 <!-- WORKING EXPERIENCE SECTION -->
 <section id="experience">
     <h2>Working Experience</h2>
 
     <!-- EXPERIENCE 1: HYPEFAST -->
-    <div class="experience-card show">
+    <div class="experience-card">
         <img src="images/hypefast_logo.png" alt="Hypefast Logo" class="experience-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2830/2830305.png';">
         <div class="experience-content">
             <div class="experience-header">
@@ -507,7 +785,7 @@ footer {
     </div>
 
     <!-- EXPERIENCE 2: MATA ANGIN -->
-    <div class="experience-card show">
+    <div class="experience-card">
         <img src="images/mata_angin_logo.png" alt="Mata Angin Logo" class="experience-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2830/2830305.png';">
         <div class="experience-content">
             <div class="experience-header">
@@ -534,87 +812,116 @@ footer {
 
     <div class="projects">
 
+        <!-- FEATURED NEW: ODOO ERP & INVENTORY OPTIMIZATION CASE STUDY -->
+        <div class="project">
+            <div class="img-wrapper">
+                <img src="images/odoo%20project.png" alt="Inventory Optimization & Odoo ERP Implementation Preview" onerror="this.src='images/Preview-dashboard.png';">
+            </div>
+            <div class="content">
+                <span class="tag-badge" style="background: #7c3aed;">Odoo ERP &amp; Inventory</span>
+                <h3>Inventory Optimization &amp; Odoo ERP Implementation</h3>
+                <p>
+                    End-to-end Odoo ERP simulation combining 365-day ABC-XYZ Excel analysis with bulk master data migration, FEFO/FIFO removal rules, Subcontracting BoMs, automated Min/Max replenishment, MPS, Odoo Studio approval governance, and 3-step barcode warehouse workflows.
+                </p>
+                <a href="https://github.com/raflyalvish-id/odoo-erp-inventory-management-supply-chain-abc-xyz-analysis-data-analytics-warehouse-management" target="_blank">View Project <i class="fa-solid fa-arrow-right" style="font-size: 12px;"></i></a>
+            </div>
+        </div>
+
         <!-- FEATURED: ZOMATO LOGISTICS BOTTLENECK ANALYSIS -->
         <div class="project">
-            <img src="images/Zomato.png" alt="Zomato Logistics Bottleneck Analysis Preview" onerror="this.src='images/Preview-dashboard.png';">
+            <div class="img-wrapper">
+                <img src="images/Zomato.png" alt="Zomato Logistics Bottleneck Analysis Preview" onerror="this.src='images/Preview-dashboard.png';">
+            </div>
             <div class="content">
-                <span style="font-size: 11px; background: #0284c7; padding: 2px 8px; border-radius: 10px; font-weight: bold; width: fit-content;">Supply Chain & Logistics</span>
-                <h3 style="margin-top: 10px;">Zomato Logistics Bottleneck Analysis</h3>
+                <span class="tag-badge" style="background: #0284c7;">Supply Chain &amp; Logistics</span>
+                <h3>Zomato Logistics Bottleneck Analysis</h3>
                 <p>
                     Analyzed 45K+ delivery transactions to uncover the impact of multi-batching and traffic density on SLAs and customer ratings. Formulated dynamic batching and fleet reallocation strategies to improve delivery efficiency.
                 </p>
-                <a href="https://github.com/raflyalvish-id/Take-Home-Test-Rafly" target="_blank">View Project <i class="fa-solid fa-arrow-right" style="font-size: 12px; margin-left: 5px;"></i></a>
+                <a href="https://github.com/raflyalvish-id/Take-Home-Test-Rafly" target="_blank">View Project <i class="fa-solid fa-arrow-right" style="font-size: 12px;"></i></a>
             </div>
         </div>
 
         <!-- GROCERY SUPERMARKET ETL PIPELINE -->
         <div class="project">
-            <img src="images/Dashboard-preview-ETL.png" alt="ETL Pipeline Preview" onerror="this.src='images/Preview-dashboard.png';">
+            <div class="img-wrapper">
+                <img src="images/Dashboard-preview-ETL.png" alt="ETL Pipeline Preview" onerror="this.src='images/Preview-dashboard.png';">
+            </div>
             <div class="content">
-                <span style="font-size: 11px; background: #10442B; padding: 2px 8px; border-radius: 10px; font-weight: bold; width: fit-content;">Data Engineering & Retail</span>
-                <h3 style="margin-top: 10px;">Grocery Supermarket ETL Pipeline</h3>
+                <span class="tag-badge" style="background: #10442B;">Data Engineering &amp; Retail</span>
+                <h3>Grocery Supermarket ETL Pipeline</h3>
                 <p>
                     Built an end-to-end data pipeline using PostgreSQL to ingest raw transaction data, perform data cleansing, model a Star Schema warehouse, and automate daily aggregations for Power BI reporting.
                 </p>
-                <a href="https://github.com/raflyalvish-id/Grocery-Supermarket-End-to-End-ETL-Pipeline-using-PostgreSQ" target="_blank">View Project <i class="fa-solid fa-arrow-right" style="font-size: 12px; margin-left: 5px;"></i></a>
+                <a href="https://github.com/raflyalvish-id/Grocery-Supermarket-End-to-End-ETL-Pipeline-using-PostgreSQ" target="_blank">View Project <i class="fa-solid fa-arrow-right" style="font-size: 12px;"></i></a>
             </div>
         </div>
     
         <!-- E-COMMERCE FUNNEL & BEHAVIORAL ANALYTICS -->
         <div class="project">
-            <img src="images/invora_analytics.png" alt="Funnel & Behavioral Analytics Preview" onerror="this.src='images/Preview-dashboard.png';">
+            <div class="img-wrapper">
+                <img src="images/invora_analytics.png" alt="Funnel & Behavioral Analytics Preview" onerror="this.src='images/Preview-dashboard.png';">
+            </div>
             <div class="content">
-                <h3 style="margin-top: 10px;">E-Commerce Funnel & Behavioral Analytics</h3>
+                <h3>E-Commerce Funnel &amp; Behavioral Analytics</h3>
                 <p>
                     Diagnosed sales anomalies across 2M+ interaction data rows by building a Star Schema data model. Identified a critical 63.73% Cart Abandonment Rate and isolated conversion gaps to inform demand planning.
                 </p>
-                <a href="https://github.com/raflyalvish-id/E-Commerce-Funnel-Behavioral-Analytics" target="_blank">View Project <i class="fa-solid fa-arrow-right" style="font-size: 12px; margin-left: 5px;"></i></a>
+                <a href="https://github.com/raflyalvish-id/E-Commerce-Funnel-Behavioral-Analytics" target="_blank">View Project <i class="fa-solid fa-arrow-right" style="font-size: 12px;"></i></a>
             </div>
         </div>
       
         <!-- CUSTOMER BEHAVIOR -->
         <div class="project">
-            <img src="images/customer_behavior.png" onerror="this.src='images/Preview-dashboard.png';">
+            <div class="img-wrapper">
+                <img src="images/customer_behavior.png" alt="Customer Behavior & Sales Analysis Preview" onerror="this.src='images/Preview-dashboard.png';">
+            </div>
             <div class="content">
-                <h3>Customer Behavior & Sales Analysis</h3>
+                <h3>Customer Behavior &amp; Sales Analysis</h3>
                 <p>
                     End-to-end analysis using RFM segmentation and Market Basket Analysis to identify revenue drivers, SKU co-occurrence, and product bundling opportunities.
                 </p>
-                <a href="https://github.com/raflyalvish-id/Customer-Behavior-Product-Association-Analysis" target="_blank">View Project <i class="fa-solid fa-arrow-right" style="font-size: 12px; margin-left: 5px;"></i></a>
+                <a href="https://github.com/raflyalvish-id/Customer-Behavior-Product-Association-Analysis" target="_blank">View Project <i class="fa-solid fa-arrow-right" style="font-size: 12px;"></i></a>
             </div>
         </div>
       
         <!-- SOCIAL MEDIA ENGAGEMENT ANALYSIS -->
         <div class="project">
-            <img src="images/social_media_preview.png" alt="Social Media Analysis Preview" onerror="this.src='images/Preview-dashboard.png';">
+            <div class="img-wrapper">
+                <img src="images/social_media_preview.png" alt="Social Media Analysis Preview" onerror="this.src='images/Preview-dashboard.png';">
+            </div>
             <div class="content">
                 <h3>Social Media Cross-Platform Analytics</h3>
                 <p>
                     Evaluated 726K+ interactions across X, Instagram, TikTok, and YouTube using advanced DAX modeling. Analyzed organic vs. paid efficiency, content formats, and audience behavior trends.
                 </p>
-                <a href="https://github.com/raflyalvish-id/Social-Media-Multichannel-Engagement-Analysis" target="_blank">View Project <i class="fa-solid fa-arrow-right" style="font-size: 12px; margin-left: 5px;"></i></a>
+                <a href="https://github.com/raflyalvish-id/Social-Media-Multichannel-Engagement-Analysis" target="_blank">View Project <i class="fa-solid fa-arrow-right" style="font-size: 12px;"></i></a>
             </div>
         </div>
       
         <!-- GOOGLE CAMPAIGN PERFORMANCE ANALYSIS -->
         <div class="project">
-            <img src="images/google_campaign_preview.png" alt="Google Campaign Analysis Preview" onerror="this.src='images/Preview-dashboard.png';">
+            <div class="img-wrapper">
+                <img src="images/google_campaign_preview.png" alt="Google Campaign Analysis Preview" onerror="this.src='images/Preview-dashboard.png';">
+            </div>
             <div class="content">
                 <h3>Google Campaign Performance Analysis</h3>
                 <p>
                     Evaluated Google Merchandise Store marketing campaigns using GA4 Explore. Conducted session trend anomaly detection, user acquisition audits, and evaluated conversion rates.
                 </p>
-                <a href="https://github.com/raflyalvish-id/Google-Merchandise-Store-Campaign-Performance-Analysis" target="_blank">View Project <i class="fa-solid fa-arrow-right" style="font-size: 12px; margin-left: 5px;"></i></a>
+                <a href="https://github.com/raflyalvish-id/Google-Merchandise-Store-Campaign-Performance-Analysis" target="_blank">View Project <i class="fa-solid fa-arrow-right" style="font-size: 12px;"></i></a>
             </div>
         </div>
       
         <!-- ADVENTURE -->
         <div class="project">
-            <img src="images/Preview-dashboard.png">
+            <div class="img-wrapper">
+                <img src="images/Preview-dashboard.png" alt="AdventureWorks Dashboard Preview">
+            </div>
             <div class="content">
                 <h3>AdventureWorks Dashboard</h3>
                 <p>Interactive dashboard to monitor sales performance, product categories, and operational KPIs to streamline business reporting.</p>
-                <a href="https://github.com/raflyalvish-id/Adventure-Works-Dashboard" target="_blank">View Project <i class="fa-solid fa-arrow-right" style="font-size: 12px; margin-left: 5px;"></i></a>
+                <a href="https://github.com/raflyalvish-id/Adventure-Works-Dashboard" target="_blank">View Project <i class="fa-solid fa-arrow-right" style="font-size: 12px;"></i></a>
             </div>
         </div>
 
@@ -627,99 +934,145 @@ footer {
 
     <div class="projects">
 
+        <!-- NEW: UNILEVER SUPPLY CHAIN DATA ANALYTICS -->
+        <div class="project">
+            <div class="img-wrapper">
+                <img src="images/certificate/Using%20Data%20Analytics%20in%20Supply%20Chain.png" alt="Using Data Analytics in Supply Chain - Unilever Certificate" onerror="this.src='images/certificate/infografis.jpg';">
+            </div>
+            <div class="content">
+                <span class="tag-badge" style="background: #0284c7;">Unilever • Coursera</span>
+                <h3>Using Data Analytics in Supply Chain</h3>
+                <p>
+                    Certified by Unilever via Coursera in applying data analytics to demand forecasting, inventory optimization, and end-to-end supply chain decision-making.
+                </p>
+                <a href="https://www.coursera.org/account/accomplishments/verify/EBJ5B3HW1HG1" target="_blank">Verify Credential <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 11px;"></i></a>
+            </div>
+        </div>
+
+        <!-- NEW: ODOO LEARN HERO BADGE -->
+        <div class="project">
+            <div class="img-wrapper">
+                <img src="images/certificate/odoo.png" alt="Odoo Learn Hero Badge" onerror="this.src='images/certificate/infografis.jpg';">
+            </div>
+            <div class="content">
+                <span class="tag-badge" style="background: #7c3aed;">Odoo Learn • Hero Rank</span>
+                <h3>Odoo Learn – Hero Badge</h3>
+                <p>
+                    Achieved Hero rank on Odoo Learn by completing hands-on ERP courses across Inventory, Manufacturing (MRP), Purchase, and Warehouse Operations.
+                </p>
+                <a href="https://www.odoo.com/profile/user/12288281" target="_blank">View Odoo Profile <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 11px;"></i></a>
+            </div>
+        </div>
+
         <!-- BEST GRADUATE - UPI -->
         <div class="project">
-            <img src="images/certificate/best_graduate_upi.jpeg" alt="Best Graduate UPI Certificate" onerror="this.src='images/certificate/infografis.jpg';">
+            <div class="img-wrapper">
+                <img src="images/certificate/best_graduate_upi.jpeg" alt="Best Graduate UPI Certificate" onerror="this.src='images/certificate/infografis.jpg';">
+            </div>
             <div class="content">
                 <h3>Best Graduate – Universitas Pendidikan Indonesia</h3>
                 <p>
                     Awarded as the Best Graduate (Wisudawan Terbaik) at the Faculty of Social Sciences Education (FPIPS) for outstanding academic excellence and performance.
                 </p>
-                <a href="images/certificate/best_graduate_upi.jpeg" target="_blank">View Certificate</a>
+                <a href="images/certificate/best_graduate_upi.jpeg" target="_blank">View Certificate <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 11px;"></i></a>
             </div>
         </div>
       
         <!-- SQL -->
         <div class="project">
-            <img src="images/certificate/sql_hackerrank.jpeg" onerror="this.src='images/certificate/infografis.jpg';">
+            <div class="img-wrapper">
+                <img src="images/certificate/sql_hackerrank.jpeg" alt="SQL Intermediate HackerRank Certificate" onerror="this.src='images/certificate/infografis.jpg';">
+            </div>
             <div class="content">
                 <h3>SQL (Intermediate) – HackerRank</h3>
                 <p>
                     Validated SQL skills including joins, aggregation, subqueries, and data querying.
                 </p>
-                <a href="https://www.hackerrank.com/certificates/iframe/73751ba74500" target="_blank">View Certificate</a>
+                <a href="https://www.hackerrank.com/certificates/iframe/73751ba74500" target="_blank">View Certificate <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 11px;"></i></a>
             </div>
         </div>
 
         <!-- IBM DATA ANALYTICS -->
         <div class="project">
-            <img src="images/certificate/introduction_DA.jpeg" onerror="this.src='images/certificate/infografis.jpg';">
+            <div class="img-wrapper">
+                <img src="images/certificate/introduction_DA.jpeg" alt="Introduction to Data Analytics IBM Certificate" onerror="this.src='images/certificate/infografis.jpg';">
+            </div>
             <div class="content">
                 <h3>Introduction to Data Analytics – IBM</h3>
                 <p>
                     Learned data analysis fundamentals, data cleaning, and data-driven decision making via Coursera.
                 </p>
-                <a href="https://www.coursera.org/account/accomplishments/verify/0DHIZTEZCWME" target="_blank">View Certificate</a>
+                <a href="https://www.coursera.org/account/accomplishments/verify/0DHIZTEZCWME" target="_blank">View Certificate <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 11px;"></i></a>
             </div>
         </div>
 
         <!-- ENGLISH -->
         <div class="project">
-            <img src="images/certificate/ef_set.jpeg" onerror="this.src='images/certificate/infografis.jpg';">
+            <div class="img-wrapper">
+                <img src="images/certificate/ef_set.jpeg" alt="EF SET English Certificate" onerror="this.src='images/certificate/infografis.jpg';">
+            </div>
             <div class="content">
                 <h3>EF SET English Certificate (B2)</h3>
                 <p>
                     Achieved Upper Intermediate level in English proficiency (CEFR B2).
                 </p>
-                <a href="https://drive.google.com/file/d/1pAo83XaHgM-WCFxDMrTGlItdzEdTK3gR/view?usp=sharing" target="_blank">View Certificate</a>
+                <a href="https://drive.google.com/file/d/1pAo83XaHgM-WCFxDMrTGlItdzEdTK3gR/view?usp=sharing" target="_blank">View Certificate <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 11px;"></i></a>
             </div>
         </div>
 
         <!-- IC3 -->
         <div class="project">
-            <img src="images/certificate/IC3.jpeg" onerror="this.src='images/certificate/infografis.jpg';">
+            <div class="img-wrapper">
+                <img src="images/certificate/IC3.jpeg" alt="IC3 Digital Literacy Certification" onerror="this.src='images/certificate/infografis.jpg';">
+            </div>
             <div class="content">
                 <h3>IC3 Digital Literacy Certification</h3>
                 <p>
                     Demonstrated knowledge in digital tools, information management, and online collaboration.
                 </p>
-                <a href="images/certificate/IC3.jpeg" target="_blank">View Certificate</a>
+                <a href="images/certificate/IC3.jpeg" target="_blank">View Certificate <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 11px;"></i></a>
             </div>
         </div>
 
         <!-- MSIB -->
         <div class="project">
-            <img src="images/certificate/PUPR.jpeg" onerror="this.src='images/certificate/infografis.jpg';">
+            <div class="img-wrapper">
+                <img src="images/certificate/PUPR.jpeg" alt="MSIB Certified Internship Program" onerror="this.src='images/certificate/infografis.jpg';">
+            </div>
             <div class="content">
                 <h3>MSIB Certified Internship Program</h3>
                 <p>
                     Completed internship in spatial planning and data-driven regional development analysis.
                 </p>
-                <a href="https://www.linkedin.com/in/raflyalvish/" target="_blank">View Certificate</a>
+                <a href="https://www.linkedin.com/in/raflyalvish/" target="_blank">View Certificate <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 11px;"></i></a>
             </div>
         </div>
 
         <!-- BNSP -->
         <div class="project">
-            <img src="images/certificate/PJ_BNSP.jpeg" onerror="this.src='images/certificate/infografis.jpg';">
+            <div class="img-wrapper">
+                <img src="images/certificate/PJ_BNSP.jpeg" alt="BNSP Remote Sensing Technician" onerror="this.src='images/certificate/infografis.jpg';">
+            </div>
             <div class="content">
                 <h3>BNSP – Remote Sensing Technician</h3>
                 <p>
                     Certified in geospatial analysis and remote sensing techniques.
                 </p>
-                <a href="https://drive.google.com/file/d/19mEzIVtaP9Dc8Kx6eRdALLXQtuJZ310w/view?usp=sharing" target="_blank">View Certificate</a>
+                <a href="https://drive.google.com/file/d/19mEzIVtaP9Dc8Kx6eRdALLXQtuJZ310w/view?usp=sharing" target="_blank">View Certificate <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 11px;"></i></a>
             </div>
         </div>
 
         <!-- ACHIEVEMENT -->
         <div class="project">
-            <img src="images/certificate/infografis.jpg" onerror="this.src='images/certificate/infografis.jpg';">
+            <div class="img-wrapper">
+                <img src="images/certificate/infografis.jpg" alt="1st Place National Infographic Competition" onerror="this.src='images/certificate/infografis.jpg';">
+            </div>
             <div class="content">
                 <h3>1st Place – National Infographic Competition</h3>
                 <p>
                     Awarded for creating data-driven visual storytelling in a national-level competition.
                 </p>
-                <a href="https://drive.google.com/file/d/19olHjk6RdBnwT7wKou5RNydUbQlev9Wp/view?usp=sharing" target="_blank">View Certificate</a>
+                <a href="https://drive.google.com/file/d/19olHjk6RdBnwT7wKou5RNydUbQlev9Wp/view?usp=sharing" target="_blank">View Certificate <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 11px;"></i></a>
             </div>
         </div>
 
@@ -745,19 +1098,44 @@ footer {
     <p>© 2026 Rafly Alviansyah</p>
 </footer>
 
-<!-- SCROLL ANIMATION -->
+<!-- SCROLL ANIMATION & ACTIVE NAV -->
 <script>
-const elementsToAnimate = document.querySelectorAll('.project, .experience-card');
+// Staggered Scroll Reveal for Cards
+const cards = document.querySelectorAll('.project, .experience-card');
 
 const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
+    entries.forEach((entry, idx) => {
         if (entry.isIntersecting) {
-            entry.target.classList.add('show');
+            setTimeout(() => {
+                entry.target.classList.add('show');
+            }, idx * 80);
+            observer.unobserve(entry.target);
         }
     });
-}, { threshold: 0.1 });
+}, { threshold: 0.08 });
 
-elementsToAnimate.forEach(el => observer.observe(el));
+cards.forEach(el => observer.observe(el));
+
+// Active Navbar Link Highlight on Scroll
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('nav a');
+
+window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(sec => {
+        const sectionTop = sec.offsetTop - 160;
+        if (window.scrollY >= sectionTop) {
+            current = sec.getAttribute('id');
+        }
+    });
+
+    navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + current) {
+            link.classList.add('active');
+        }
+    });
+});
 </script>
 
 </body>
